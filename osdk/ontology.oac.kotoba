@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-crowdfunding-pledge
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.crowdfundingpledgeintake.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-crowdfunding-pledge")
+  (:iri-base "https://itonami.cloud/ns/crowdfunding-pledge-intake#")
+
+  (class :crowdfunding-pledge-intake/PledgeCommitment
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-pledge-intake/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-pledge-intake/entityId)
+    (:required [:crowdfunding-pledge-intake/entityId :crowdfunding-pledge-intake/backerId :crowdfunding-pledge-intake/campaignId :crowdfunding-pledge-intake/rewardTierId :crowdfunding-pledge-intake/committedAmount :crowdfunding-pledge-intake/committedAt :crowdfunding-pledge-intake/isCancelled])
+    (:invariant "The advisor must never invoke any payment or charge operation; it structurally cannot move funds.")
+    (:meaning "Sealed node in the langgraph StateGraph that receives and validates pledge intake requests without adjudicating them."))
+
+  (class :crowdfunding-pledge-intake/Campaign
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-pledge-intake/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-pledge-intake/entityId)
+    (:required [:crowdfunding-pledge-intake/entityId :crowdfunding-pledge-intake/campaignName :crowdfunding-pledge-intake/fundingGoal :crowdfunding-pledge-intake/currentTotal :crowdfunding-pledge-intake/deadline :crowdfunding-pledge-intake/phase])
+    (:invariant "The governor governs but never adjudicates; it cannot turn findings into verdicts or override backer rights.")
+    (:meaning "Independent governor that enforces domain rules, phase gates, and backer rights without reimplementing campaign lifecycle logic."))
+
+  (class :crowdfunding-pledge-intake/RewardTier
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-pledge-intake/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-pledge-intake/entityId)
+    (:required [:crowdfunding-pledge-intake/entityId :crowdfunding-pledge-intake/campaignId :crowdfunding-pledge-intake/tierName :crowdfunding-pledge-intake/tierPrice :crowdfunding-pledge-intake/rewardDescription :crowdfunding-pledge-intake/maxBackers])
+    (:invariant "Every operation must produce an audit ledger entry; no operation may bypass the append-only ledger.")
+    (:meaning "Encapsulates the atomic operation of recording a pledge commitment or cancellation as a governed state transition."))
+
+  (class :crowdfunding-pledge-intake/Backer
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-pledge-intake/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-pledge-intake/entityId)
+    (:required [:crowdfunding-pledge-intake/entityId :crowdfunding-pledge-intake/backerName :crowdfunding-pledge-intake/registeredAt :crowdfunding-pledge-intake/totalPledged :crowdfunding-pledge-intake/totalCancelled])
+    (:invariant "Phase transitions are strictly ordered and gated; no campaign may skip a phase or regress without governor intervention.")
+    (:meaning "Defines the 0→3 lifecycle phase model (pre-launch, active, goal-met, fulfillment) and the gate conditions between phases."))
+
+  (class :crowdfunding-pledge-intake/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-pledge-intake/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-pledge-intake/entityId)
+    (:required [:crowdfunding-pledge-intake/entityId :crowdfunding-pledge-intake/actionType :crowdfunding-pledge-intake/targetEntityId :crowdfunding-pledge-intake/actorId :crowdfunding-pledge-intake/occurredAt :crowdfunding-pledge-intake/isImmutable])
+    (:invariant "The store contains no field for payment rail data; it is structurally incapable of storing charge credentials.")
+    (:meaning "The append-only persistence layer that holds pledge commitments, campaign state, and audit entries."))
+
+  (class :crowdfunding-pledge-intake/PhaseGate
+    (:extends [:kotoba/Resource])
+    (:implements [:crowdfunding-pledge-intake/DomainGovernedArtifact])
+    (:primary-key :crowdfunding-pledge-intake/entityId)
+    (:required [:crowdfunding-pledge-intake/entityId :crowdfunding-pledge-intake/campaignId :crowdfunding-pledge-intake/fromPhase :crowdfunding-pledge-intake/toPhase :crowdfunding-pledge-intake/isPassed :crowdfunding-pledge-intake/passedAt])
+    (:invariant "Simulation results are ephemeral and never written to the store; they cannot influence real campaign state.")
+    (:meaning "A dry-run evaluation of campaign outcomes under hypothetical pledge scenarios, used for planning without mutating state."))
+
+  (relation :crowdfunding-pledge-intake/campaignPledges
+    (:from :crowdfunding-pledge-intake/Campaign)
+    (:to :crowdfunding-pledge-intake/PledgeCommitment)
+    (:foreign-key :crowdfunding-pledge-intake/entityId))
+
+  (relation :crowdfunding-pledge-intake/campaignRewardTiers
+    (:from :crowdfunding-pledge-intake/Campaign)
+    (:to :crowdfunding-pledge-intake/RewardTier)
+    (:foreign-key :crowdfunding-pledge-intake/entityId))
+
+  (relation :crowdfunding-pledge-intake/backerPledges
+    (:from :crowdfunding-pledge-intake/Backer)
+    (:to :crowdfunding-pledge-intake/PledgeCommitment)
+    (:foreign-key :crowdfunding-pledge-intake/entityId))
+
+  (relation :crowdfunding-pledge-intake/pledgeAuditEntries
+    (:from :crowdfunding-pledge-intake/PledgeCommitment)
+    (:to :crowdfunding-pledge-intake/AuditLedgerEntry)
+    (:foreign-key :crowdfunding-pledge-intake/entityId))
+
+  (relation :crowdfunding-pledge-intake/campaignPhaseGates
+    (:from :crowdfunding-pledge-intake/Campaign)
+    (:to :crowdfunding-pledge-intake/PhaseGate)
+    (:foreign-key :crowdfunding-pledge-intake/entityId))
+
+  (action :crowdfunding-pledge-intake/commit-pledge
+    (:target :crowdfunding-pledge-intake/PledgeCommitment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a backer's authorization commitment to a campaign reward tier. No payment is processed."))
+
+  (action :crowdfunding-pledge-intake/cancel-pledge
+    (:target :crowdfunding-pledge-intake/PledgeCommitment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Exercises the backer's right to withdraw their commitment. Auto-committable at phase 3; platform-initiated cancellations require governor approval."))
+
+  (action :crowdfunding-pledge-intake/advance-phase-gate
+    (:target :crowdfunding-pledge-intake/PhaseGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates and passes a phase gate transition (0→1, 1→2, 2→3) based on governor rules and campaign state."))
+
+  (action :crowdfunding-pledge-intake/record-audit-entry
+    (:target :crowdfunding-pledge-intake/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger capturing a governed action for transparency."))
+
+  (action :crowdfunding-pledge-intake/register-backer
+    (:target :crowdfunding-pledge-intake/Backer)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new backer identity record in the ontology, establishing the backer's right to participate."))
+
+)
