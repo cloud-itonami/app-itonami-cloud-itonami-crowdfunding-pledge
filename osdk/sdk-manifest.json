@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-crowdfun-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiCrowdfundingPl",
+  "ontologySha256": "45a942a4c566622f130cf8cf0a53fd1946a1811b18f022ee1013b8d8540e86dd",
+  "ontologyMetadataSha256": "8157951679f78c9c04a3920071efae9d62ddb63ba24f5db129acb9a0908e76f9",
+  "sdkTreeSha256": "794f10090068441dd2ebc30716d16de891ea8d0fe0cff60cbf2ad0435c5313f6",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "4082646fe86879d3146fcfc6f650ec10e766122ac4b44977c7c15fa88d1e38e2"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "a8d58d6bda8402a9a2358bcf2a67db64f0c24f23ab80286ac77264848f4dd94e"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "20067ccf557331ffd03da7a7d2315ee00d6771fe1421c7549bac5c28f5a6e405"
+    },
+    {
+      "path": "sdk/ontology/actions/advancePhaseGate.ts",
+      "sha256": "946af01b98554fd2b1c7a62e971f8c74d6b5a32c6d2848e986c1159dff48d0d9"
+    },
+    {
+      "path": "sdk/ontology/actions/cancelPledge.ts",
+      "sha256": "d04ff2355073ab460780e77996762216b17072f5125544204bae4c4261622fc1"
+    },
+    {
+      "path": "sdk/ontology/actions/commitPledge.ts",
+      "sha256": "acb8aad8391d6fe26d16f53693d5db4bcafae4cf1c586e5c1806e80e783e2ed8"
+    },
+    {
+      "path": "sdk/ontology/actions/recordAuditEntry.ts",
+      "sha256": "8b03ba1b0fa4a26488e62951310bbfb306b896a6387e6718db49784771b76fd5"
+    },
+    {
+      "path": "sdk/ontology/actions/registerBacker.ts",
+      "sha256": "5dd043adbac71f9cef9e47927cc30b27e50887e6cb078bfdb12afdf5bfd2c0a5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "a8ce97c6c07bc0a8c32740db5a8feedc4f4883177e808aba97d9778dbe74a174"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "b257249f4fa986d34e87c55ac7f4a3cc213fa02834c9c1cea265cf6c6b89ea8b"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditLedgerEntry.ts",
+      "sha256": "f669149193205cf3075948cb59b3c70639f14d002910aa7510113f3f46b4254a"
+    },
+    {
+      "path": "sdk/ontology/objects/Backer.ts",
+      "sha256": "981e24d4b11276bda743fe679648730acf6f7897d7990a47e8dcb81166dc1055"
+    },
+    {
+      "path": "sdk/ontology/objects/Campaign.ts",
+      "sha256": "c36bb77572c8b151e8bb72c5de7ffc41538b41a5f6d3dbe51429f3bb130c7021"
+    },
+    {
+      "path": "sdk/ontology/objects/PhaseGate.ts",
+      "sha256": "43377a8fa07013817dc3762fbe88da68f534d0f689cea5904ac61b1e8958e106"
+    },
+    {
+      "path": "sdk/ontology/objects/PledgeCommitment.ts",
+      "sha256": "91646dfa343cbdbb8e7462f6d8c4c709d909a5595890cee3ff04a0cc122f14bc"
+    },
+    {
+      "path": "sdk/ontology/objects/RewardTier.ts",
+      "sha256": "5fe0e39cab7a6983c85628700665b723969db9dede00c5d1f51cb5e0e9025b92"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
