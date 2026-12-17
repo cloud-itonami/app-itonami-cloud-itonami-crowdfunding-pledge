@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,325 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-crowdfunding-pledge under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objPledgeCommitment = defineObject({
-  apiName: "PledgeCommitment",
-  displayName: "Pledge Commitment",
-  pluralDisplayName: "Pledge Commitments",
-  description: "An authorization record: the backer commits to a reward tier but no charge occurs at this stage.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingPledgeSchemeEntry = defineObject({
+  apiName: "CrowdfundingPledgeSchemeEntry",
+  displayName: "CROWDFUNDING-PLEDGE Scheme Entry",
+  pluralDisplayName: "CROWDFUNDING-PLEDGE Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (CROWDFUNDING-PLEDGE).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    backerId: str(),
-    campaignId: str(),
-    rewardTierId: str(),
-    committedAmount: dbl(),
-    committedAt: ts(),
-    isCancelled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCampaign = defineObject({
-  apiName: "Campaign",
-  displayName: "Campaign",
-  pluralDisplayName: "Campaigns",
-  description: "A crowdfunding campaign with lifecycle phases, funding goal, and deadline.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingPledgeConceptNode = defineObject({
+  apiName: "CrowdfundingPledgeConceptNode",
+  displayName: "CROWDFUNDING-PLEDGE Concept Node",
+  pluralDisplayName: "CROWDFUNDING-PLEDGE Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    campaignName: str(),
-    fundingGoal: dbl(),
-    currentTotal: dbl(),
-    deadline: ts(),
-    phase: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRewardTier = defineObject({
-  apiName: "RewardTier",
-  displayName: "Reward Tier",
-  pluralDisplayName: "Reward Tiers",
-  description: "A selectable reward level within a campaign, defining what the backer receives.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingPledgeCrosswalkEdge = defineObject({
+  apiName: "CrowdfundingPledgeCrosswalkEdge",
+  displayName: "CROWDFUNDING-PLEDGE Crosswalk Edge",
+  pluralDisplayName: "CROWDFUNDING-PLEDGE Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting CROWDFUNDING-PLEDGE concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    campaignId: str(),
-    tierName: str(),
-    tierPrice: dbl(),
-    rewardDescription: str(),
-    maxBackers: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objBacker = defineObject({
-  apiName: "Backer",
-  displayName: "Backer",
-  pluralDisplayName: "Backers",
-  description: "An individual or entity who has committed to at least one campaign.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCrowdfundingPledgeReceipt = defineObject({
+  apiName: "CrowdfundingPledgeReceipt",
+  displayName: "CROWDFUNDING-PLEDGE Yataverse Receipt",
+  pluralDisplayName: "CROWDFUNDING-PLEDGE Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for CROWDFUNDING-PLEDGE.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    backerName: str(),
-    registeredAt: ts(),
-    totalPledged: dbl(),
-    totalCancelled: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An append-only record of a governed action, ensuring traceability and transparency.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    actionType: str(),
-    targetEntityId: str(),
-    actorId: str(),
-    occurredAt: ts(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPhaseGate = defineObject({
-  apiName: "PhaseGate",
-  displayName: "Phase Gate",
-  pluralDisplayName: "Phase Gates",
-  description: "A lifecycle gate controlling transitions between campaign phases (0→3), enforced by the governor.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    campaignId: str(),
-    fromPhase: int(),
-    toPhase: int(),
-    isPassed: bool(),
-    passedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkCampaignPledges = defineLink({
-  apiName: "campaignPledges",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objCampaign,
+    object: objCrowdfundingPledgeSchemeEntry,
     metadata: {
-      apiName: "pledges",
-      displayName: "pledges",
-      pluralDisplayName: "pledges",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPledgeCommitment,
+    object: objCrowdfundingPledgeConceptNode,
     metadata: {
-      apiName: "campaign",
-      displayName: "campaign",
-      pluralDisplayName: "campaign",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkCampaignRewardTiers = defineLink({
-  apiName: "campaignRewardTiers",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objCampaign,
+    object: objCrowdfundingPledgeConceptNode,
     metadata: {
-      apiName: "rewardTiers",
-      displayName: "rewardTiers",
-      pluralDisplayName: "rewardTiers",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRewardTier,
+    object: objCrowdfundingPledgeCrosswalkEdge,
     metadata: {
-      apiName: "campaign",
-      displayName: "campaign",
-      pluralDisplayName: "campaign",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkBackerPledges = defineLink({
-  apiName: "backerPledges",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objBacker,
+    object: objCrowdfundingPledgeSchemeEntry,
     metadata: {
-      apiName: "pledges",
-      displayName: "pledges",
-      pluralDisplayName: "pledges",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPledgeCommitment,
+    object: objCrowdfundingPledgeReceipt,
     metadata: {
-      apiName: "backer",
-      displayName: "backer",
-      pluralDisplayName: "backer",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkPledgeAuditEntries = defineLink({
-  apiName: "pledgeAuditEntries",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "crowdfundingPledgeToRepositoryAnchor",
   one: {
-    object: objPledgeCommitment,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "auditEntries",
-      displayName: "auditEntries",
-      pluralDisplayName: "auditEntries",
+      apiName: "crowdfundingPledgeGovernedRecords",
+      displayName: "crowdfundingPledgeGovernedRecords",
+      pluralDisplayName: "crowdfundingPledgeGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditLedgerEntry,
+    object: objCrowdfundingPledgeSchemeEntry,
     metadata: {
-      apiName: "pledge",
-      displayName: "pledge",
-      pluralDisplayName: "pledge",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkCampaignPhaseGates = defineLink({
-  apiName: "campaignPhaseGates",
+export const linkToCanonicalParent = defineLink({
+  apiName: "crowdfundingPledgeToCanonicalParent",
   one: {
-    object: objCampaign,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "phaseGates",
-      displayName: "phaseGates",
-      pluralDisplayName: "phaseGates",
+      apiName: "crowdfundingPledgeSchemeItems",
+      displayName: "crowdfundingPledgeSchemeItems",
+      pluralDisplayName: "crowdfundingPledgeSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPhaseGate,
+    object: objCrowdfundingPledgeSchemeEntry,
     metadata: {
-      apiName: "campaign",
-      displayName: "campaign",
-      pluralDisplayName: "campaign",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionCommitPledge = defineCreateObjectAction({
-  objectType: objPledgeCommitment,
-  apiName: "commit-pledge",
-  displayName: "Commit Pledge",
-  description: "Records a backer's authorization commitment to a campaign reward tier. No payment is processed.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objCrowdfundingPledgeSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm CROWDFUNDING-PLEDGE scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    backerId: reqStr(),
-    campaignId: reqStr(),
-    rewardTierId: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -358,17 +363,17 @@ export const actionCommitPledge = defineCreateObjectAction({
   },
 });
 
-export const actionCancelPledge = defineCreateObjectAction({
-  objectType: objPledgeCommitment,
-  apiName: "cancel-pledge",
-  displayName: "Cancel Pledge",
-  description: "Exercises the backer's right to withdraw their commitment. Auto-committable at phase 3; platform-initiated cancellations require governor approval.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objCrowdfundingPledgeConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a CROWDFUNDING-PLEDGE concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    backerId: reqStr(),
-    campaignId: reqStr(),
-    rewardTierId: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,55 +382,17 @@ export const actionCancelPledge = defineCreateObjectAction({
   },
 });
 
-export const actionAdvancePhaseGate = defineCreateObjectAction({
-  objectType: objPhaseGate,
-  apiName: "advance-phase-gate",
-  displayName: "Advance Phase Gate",
-  description: "Evaluates and passes a phase gate transition (0→1, 1→2, 2→3) based on governor rules and campaign state.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objCrowdfundingPledgeCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from CROWDFUNDING-PLEDGE.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    campaignId: reqStr(),
-    fromPhase: reqInt(),
-    toPhase: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordAuditEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "record-audit-entry",
-  displayName: "Record Audit Entry",
-  description: "Appends an immutable entry to the audit ledger capturing a governed action for transparency.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    actionType: reqStr(),
-    targetEntityId: reqStr(),
-    actorId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterBacker = defineCreateObjectAction({
-  objectType: objBacker,
-  apiName: "register-backer",
-  displayName: "Register Backer",
-  description: "Creates a new backer identity record in the ontology, establishing the backer's right to participate.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    backerName: reqStr(),
-    registeredAt: reqTs(),
-    totalPledged: reqDbl(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
