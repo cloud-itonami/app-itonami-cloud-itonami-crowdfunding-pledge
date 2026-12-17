@@ -1,10 +1,17 @@
-export { advancePhaseGate, cancelPledge, commitPledge, recordAuditEntry, registerBacker } from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
-export { AuditLedgerEntry, Backer, Campaign, PhaseGate, PledgeCommitment, RewardTier } from './ontology/objects.js';
+export {
+  CrowdfundingPledgeConceptNode,
+  CrowdfundingPledgeCrosswalkEdge,
+  CrowdfundingPledgeReceipt,
+  CrowdfundingPledgeSchemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
+} from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
 export * as $Queries from './ontology/queries.js';

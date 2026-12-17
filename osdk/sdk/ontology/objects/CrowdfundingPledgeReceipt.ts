@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Campaign } from './Campaign.js';
+import type { CrowdfundingPledgeSchemeEntry } from './CrowdfundingPledgeSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RewardTier {
+export namespace CrowdfundingPledgeReceipt {
   export type PropertyKeys =
-    | 'campaignId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'maxBackers'
-    | 'rewardDescription'
-    | 'tierName'
-    | 'tierPrice'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly campaign: $SingleLinkAccessor<Campaign>;
+    readonly schemeEntry: $SingleLinkAccessor<CrowdfundingPledgeSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CampaignId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly campaignId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +58,6 @@ export namespace RewardTier {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +70,39 @@ export namespace RewardTier {
     /**
      *   property status: active
      *
-     *   display name: 'MaxBackers'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxBackers: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RewardDescription'
+     *   display name: 'ReceiptId'
      */
-    readonly rewardDescription: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TierName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tierName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TierPrice'
+     *   display name: 'RootCid'
      */
-    readonly tierPrice: $PropType['double'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace RewardTier {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RewardTier, RewardTier.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<CrowdfundingPledgeReceipt, CrowdfundingPledgeReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RewardTier.Props = keyof RewardTier.Props,
-  > = $Osdk.Instance<RewardTier, OPTIONS, K>;
+    K extends keyof CrowdfundingPledgeReceipt.Props = keyof CrowdfundingPledgeReceipt.Props,
+  > = $Osdk.Instance<CrowdfundingPledgeReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RewardTier.Props = keyof RewardTier.Props,
+    K extends keyof CrowdfundingPledgeReceipt.Props = keyof CrowdfundingPledgeReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RewardTier extends $ObjectTypeDefinition {
+export interface CrowdfundingPledgeReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RewardTier';
-  primaryKeyApiName: 'entityId';
+  apiName: 'CrowdfundingPledgeReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RewardTier.ObjectSet;
-    props: RewardTier.Props;
-    linksType: RewardTier.Links;
-    strictProps: RewardTier.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RewardTier';
-    description: 'A selectable reward level within a campaign, defining what the backer receives.';
-    displayName: 'Reward Tier';
+    objectSet: CrowdfundingPledgeReceipt.ObjectSet;
+    props: CrowdfundingPledgeReceipt.Props;
+    linksType: CrowdfundingPledgeReceipt.Links;
+    strictProps: CrowdfundingPledgeReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'CrowdfundingPledgeReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for CROWDFUNDING-PLEDGE.';
+    displayName: 'CROWDFUNDING-PLEDGE Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,24 @@ export interface RewardTier extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      campaign: $ObjectMetadata.Link<Campaign, false>;
+      schemeEntry: $ObjectMetadata.Link<CrowdfundingPledgeSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CampaignId'
+       *   display name: 'CanonicalTargetId'
        */
-      campaignId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +193,6 @@ export interface RewardTier extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +205,39 @@ export interface RewardTier extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxBackers'
+       *   display name: 'OntologyVerificationState'
        */
-      maxBackers: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RewardDescription'
+       *   display name: 'ReceiptId'
        */
-      rewardDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TierName'
+       *   display name: 'RepositoryAnchorId'
        */
-      tierName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TierPrice'
+       *   display name: 'RootCid'
        */
-      tierPrice: $PropertyDef<'double', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface RewardTier extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.RewardTier';
+    rid: 'ri.CrowdfundingPledgeReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RewardTier = {
+export const CrowdfundingPledgeReceipt = {
   type: 'object',
-  apiName: 'RewardTier',
+  apiName: 'CrowdfundingPledgeReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RewardTier',
+    rid: 'ri.CrowdfundingPledgeReceipt',
   },
-} satisfies RewardTier & { internalDoNotUseMetadata: { rid: string } } as RewardTier;
+} satisfies CrowdfundingPledgeReceipt & { internalDoNotUseMetadata: { rid: string } } as CrowdfundingPledgeReceipt;
